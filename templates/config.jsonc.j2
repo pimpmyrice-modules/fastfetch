@@ -1,0 +1,46 @@
+{%- from "colors.j2" import key with context -%}
+{#- fastfetch expands ~ but resolves no relative paths, so name the logo from ~
+    when the config folder is under home: the path then survives `pimp theme export`. -#}
+{%- set config_dir = CONFIG_DIR | string -%}
+{%- set home = HOME_DIR | string -%}
+{%- if config_dir.startswith(home ~ "/") -%}
+    {%- set config_dir = "~" ~ config_dir[home | length:] -%}
+{%- endif -%}
+// Written by the pimpmyrice fastfetch module on every theme apply.
+// Edit the module's templates/config.jsonc.j2 instead, or pimp overwrites your changes.
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "file-raw",
+        "source": {{ (config_dir ~ "/fastfetch/pimp-logo.txt") | tojson }},
+        "padding": { "top": 1, "left": 1, "right": 3 }
+    },
+    "display": {
+        "separator": "  ",
+        "color": {
+            "keys": "38;2;{{ key() }}",
+            "title": "38;2;{{ key() }}"
+        },
+        "key": { "width": 10 }
+    },
+    "modules": [
+        "title",
+        "separator",
+        "os",
+        "kernel",
+        "uptime",
+        "packages",
+        "shell",
+        { "type": "wm", "key": "WM" },
+        "terminal",
+        "cpu",
+        "memory",
+        {
+            "type": "custom",
+            "key": "Theme",
+            "format": {{ (theme_name ~ " (" ~ mode ~ ")") | tojson }}
+        },
+        "break",
+        "colors"
+    ]
+}

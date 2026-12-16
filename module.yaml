@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../.json_schemas/module.json
+
+# Linux only: CONFIG_DIR follows XDG_CONFIG_HOME there, like fastfetch does.
+# On macOS CONFIG_DIR is ~/Library/Application Support, where fastfetch does not look.
+os:
+  - linux
+
+on_events:
+  theme_apply:
+    - action: file
+      target: "{{CONFIG_DIR}}/fastfetch/pimp-logo.txt"
+    - action: file
+      target: "{{CONFIG_DIR}}/fastfetch/config.jsonc"

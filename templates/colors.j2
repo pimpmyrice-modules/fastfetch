@@ -1,0 +1,25 @@
+{#- Logo colors from the palette, as in the brand README of the pimpmyrice core
+    repository. Each macro returns "r;g;b" for a 38;2 or 48;2 escape code.
+    Import the macros with context, so they can read the palette. -#}
+{#- WCAG relative luminance: linearize each sRGB channel, then weight it. -#}
+{%- macro _lin(c) -%}{{ c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 }}{%- endmacro -%}
+{%- macro _lum(c) -%}
+    {%- set t = c.rgb_tuple() -%}
+    {{- 0.2126 * (_lin(t[0]) | float) + 0.7152 * (_lin(t[1]) | float) + 0.0722 * (_lin(t[2]) | float) -}}
+{%- endmacro -%}
+{%- macro _rgb(c) -%}{{ c.hex_tuple() | map("int", 0, 16) | join(";") }}{%- endmacro -%}
+{%- macro _pick(a, b, lighter) -%}
+    {%- if (_lum(a) | float >= _lum(b) | float) == lighter -%}{{ _rgb(a) }}{%- else -%}{{ _rgb(b) }}{%- endif -%}
+{%- endmacro -%}
+
+{#- Light and dark modes swap bg and fg, so picking by luminance gives the same logo in both. -#}
+{%- macro rice() -%}{{ _pick(primary.bg, primary.fg, true) }}{%- endmacro -%}
+{%- macro ink() -%}{{ _pick(primary.bg, primary.fg, false) }}{%- endmacro -%}
+{%- macro blush() -%}{{ _pick(secondary.bg, secondary.fg, true) }}{%- endmacro -%}
+
+{#- The primary color that reads on the background: rice in dark themes, ink in light ones. -#}
+{%- macro key() -%}
+    {%- set bg = _lum(normal.bg) | float -%}
+    {%- set pair = [_lum(primary.bg) | float, _lum(primary.fg) | float] -%}
+    {%- if (pair | max - bg) | abs >= (pair | min - bg) | abs -%}{{ rice() }}{%- else -%}{{ ink() }}{%- endif -%}
+{%- endmacro -%}
